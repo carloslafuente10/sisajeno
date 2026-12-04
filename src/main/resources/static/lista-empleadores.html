@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Empleadores - UMSS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+
+    <nav class="bg-blue-900 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Sistema de Análisis (ARCUSUR)</h1>
+            <div class="flex items-center gap-6 text-sm">
+                <a href="index.html" class="hover:underline">Inicio</a>
+                <a href="titulados.html" class="hover:underline">Dashboard</a>
+                <a href="lista-titulados.html" class="hover:underline">Lista Titulados</a>
+                <a href="lista-empleadores.html" class="font-bold bg-blue-700 px-3 py-1 rounded">Lista Empleadores</a>
+                <a href="cruce.html" class="hover:underline">Cruce de Datos</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-6">
+                        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-semibold">Empresas y Empleadores Registrados</h2>
+            <div class="flex gap-2">
+                <a href="nueva-encuesta-empleador.html" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition font-bold">
+                    + Nueva Encuesta
+                </a>
+                <a href="/api/analisis/exportar-excel-empleadores" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                    Exportar a Excel
+                </a>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white">
+                    <thead class="bg-gray-800 text-white">
+                        <tr>
+                            <th class="py-3 px-4 text-left">N°</th>
+                            <th class="py-3 px-4 text-left">ID</th>
+                            <th class="py-3 px-4 text-left">Nombre de la Empresa</th>
+                            <th class="py-3 px-4 text-left">Tipo</th>
+                            <th class="py-3 px-4 text-left">Tamaño</th>
+                            <th class="py-3 px-4 text-left">Rubro</th>
+                            <th class="py-3 px-4 text-left">Nivel Demandado</th>
+                            <th class="py-3 px-4 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEmpleadores" class="text-gray-700">
+                        <tr><td colspan="8" class="text-center py-4 text-gray-500">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        fetch('/api/analisis/lista-empleadores')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('tablaEmpleadores');
+                tbody.innerHTML = '';
+                let contador = 1;
+
+                data.forEach(emp => {
+                    const fila = document.createElement('tr');
+                    fila.className = "border-b hover:bg-gray-50 transition";
+                    
+                    // Color para el tipo de organización
+                    let colorTipo = "bg-gray-100 text-gray-800";
+                    if (emp.tipo.includes("Privado")) colorTipo = "bg-blue-100 text-blue-800";
+                    else if (emp.tipo.includes("Público")) colorTipo = "bg-purple-100 text-purple-800";
+
+                    fila.innerHTML = `
+                        <td class="py-2 px-4">${contador}</td>
+                        <td class="py-2 px-4 font-semibold">${emp.id}</td>
+                        <td class="py-2 px-4 font-medium">${emp.nombre}</td>
+                        <td class="py-2 px-4">
+                            <span class="px-2 py-1 rounded text-xs font-bold ${colorTipo}">${emp.tipo}</span>
+                        </td>
+                        <td class="py-2 px-4">${emp.tamano}</td>
+                        <td class="py-2 px-4">${emp.rubro}</td>
+                        <td class="py-2 px-4 font-semibold text-green-700">${emp.nivel}</td>
+                        <td class="py-2 px-4 text-center">
+                            <a href="detalle-empleador.html?id=${emp.id}" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 transition">Ver</a>
+                        </td>
+                    `;
+                    tbody.appendChild(fila);
+                    contador++;
+                });
+            })
+            .catch(err => {
+                console.error("Error cargando lista de empleadores:", err);
+                document.getElementById('tablaEmpleadores').innerHTML = `<tr><td colspan="8" class="text-center py-4 text-red-500">Error al cargar los datos.</td></tr>`;
+            });
+    </script>
+</body>
+</html>
